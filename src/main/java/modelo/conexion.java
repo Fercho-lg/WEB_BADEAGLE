@@ -25,14 +25,7 @@ public class conexion {
     // PARÁMETROS DE CONEXIÓN
     // =====================================================
 
-    private static final String URL =
-            "jdbc:mysql://localhost:3306/badeagle";
-
-    private static final String USER = "root";
-
-    private static final String PASS = "Fernando-98";
-
-    // =====================================================
+   // =====================================================
     // MÉTODO DE CONEXIÓN
     // =====================================================
 
@@ -42,28 +35,41 @@ public class conexion {
      * @return objeto Connection si la conexión es exitosa,
      *         null en caso contrario.
      */
-    public static Connection conectar() {
-
+       public static Connection conectar() {
         Connection con = null;
 
         try {
+            // 1. Intentamos leer las variables de entorno (Nube - Render)
+            String host = System.getenv("DB_HOST");
+            String port = System.getenv("DB_PORT");
+            String db   = System.getenv("DB_NAME");
+            String user = System.getenv("DB_USER");
+            String pass = System.getenv("DB_PASS");
+
+            // 2. Si las variables son nulas, significa que estamos en Local (NetBeans)
+            if (host == null) {
+                host = "localhost";
+                port = "3306";
+                db   = "badeagle";
+                user = "root";
+                pass = "Fernando-98"; 
+            }
+
+            // 3. Construimos la URL (agregando el SSL que exige Aiven)
+            String url = "jdbc:mysql://" + host + ":" + port + "/" + db + "?useSSL=true&allowPublicKeyRetrieval=true&serverTimezone=UTC";
 
             // Cargar el driver de MySQL
             Class.forName("com.mysql.cj.jdbc.Driver");
 
             // Establecer la conexión
-            con = DriverManager.getConnection(URL, USER, PASS);
+            con = DriverManager.getConnection(url, user, pass);
 
             System.out.println("Conexión exitosa a la base de datos badeagle");
 
         } catch (ClassNotFoundException e) {
-
             System.out.println("Error: Driver MySQL no encontrado -> " + e.getMessage());
-
         } catch (SQLException e) {
-
             System.out.println("Conexión fallida -> " + e.getMessage());
-
         }
 
         return con;
