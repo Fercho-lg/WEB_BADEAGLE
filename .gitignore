@@ -1,4 +1,19 @@
-
+# Carpetas de compilación
 target/
-*.class
-*.war
+build/
+dist/
+
+# Archivos de IDE (NetBeans/Eclipse)
+nbproject/private/
+build/
+nbbuild/
+dist/
+nbdist/
+.nb-gradle/
+.classpath
+.project
+.settings/
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
