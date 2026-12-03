@@ -11,6 +11,8 @@ package modelo;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Clase encargada de gestionar la conexión con la base de datos
@@ -46,17 +48,18 @@ public class conexion {
             String user = System.getenv("DB_USER");
             String pass = System.getenv("DB_PASS");
 
-            // 2. Si las variables son nulas, significa que estamos en Local (NetBeans)
-            if (host == null) {
+            // 2. Si las variables son nulas o vacías, significa que estamos en Local (NetBeans)
+            if (host == null || host.isBlank()) {
                 host = "localhost";
                 port = "3306";
                 db   = "badeagle";
                 user = "root";
-                pass = "Fernando-98"; 
+                pass = ""; // Define la contraseña local fuera del repositorio (no hardcodear)
             }
 
             // 3. Construimos la URL (agregando el SSL que exige Aiven)
-            String url = "jdbc:mysql://" + host + ":" + port + "/" + db + "?useSSL=true&allowPublicKeyRetrieval=true&serverTimezone=UTC";
+            String url = "jdbc:mysql://" + host + ":" + port + "/" + db
+                    + "?sslMode=REQUIRED&allowPublicKeyRetrieval=true&serverTimezone=UTC";
 
             // Cargar el driver de MySQL
             Class.forName("com.mysql.cj.jdbc.Driver");
@@ -64,12 +67,12 @@ public class conexion {
             // Establecer la conexión
             con = DriverManager.getConnection(url, user, pass);
 
-            System.out.println("Conexión exitosa a la base de datos badeagle");
+            System.out.println("Conexión exitosa a la base de datos " + db);
 
         } catch (ClassNotFoundException e) {
-            System.out.println("Error: Driver MySQL no encontrado -> " + e.getMessage());
+            Logger.getLogger(conexion.class.getName()).log(Level.SEVERE, "Driver MySQL no encontrado", e);
         } catch (SQLException e) {
-            System.out.println("Conexión fallida -> " + e.getMessage());
+            Logger.getLogger(conexion.class.getName()).log(Level.SEVERE, "Conexión fallida a la base de datos", e);
         }
 
         return con;
